@@ -62,19 +62,11 @@ app.post("/data", async (req, res) => {
 
 app.get("/data", async (req, res) => {
     try {
-      // 1. Compute “today” in YYYY-MM-DD
-      const today = new Date().toISOString().slice(0, 10);
-  
-      // 2. Fetch exactly the columns you need, and alias the typo’d one
-      const { data: raw, error } = await supabase
-        .from("prayer_times")
-        .select("*")
-        .eq("date", today)
-        .single();
-  
+      const { data: raw, error } = await supabase.from("prayer_times").select("*").maybeSingle();
       if (error) throw error;
-  
-      // 3. Send back the structured object
+      if (!raw) {
+        return res.status(404).json({ error: "No prayer times for today" });
+      }
       return res.json(raw);
   
     } catch (err) {
@@ -82,6 +74,7 @@ app.get("/data", async (req, res) => {
       return res.status(500).json({ error: err.message });
     }
   });
+  
 
 
 app.listen(port, () => {
