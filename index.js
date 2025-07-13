@@ -55,7 +55,7 @@ app.post("/data", async (req, res) => {
 
 app.get("/data", async (req, res) => {
     try {
-      const { data: raw, error } = await supabase.from("prayer_time").select("*").eq("id", 2);
+      const { data: raw, error } = await supabase.from("prayer_time").select("*").eq("id", 2).single();
       if (error) throw error;
       if (!raw) {
         return res.status(404).json({ error: "No prayer times for today" });
