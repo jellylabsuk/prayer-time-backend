@@ -24,34 +24,27 @@ const supabase = createClient(
 app.post("/data", async (req, res) => {
     try {
         const {
-            date,
+            
             fajr, dhuhr, asr, maghrib, isha, jumma,
-            fajr_Iqamah, dhuhr_Iqamah, asr_Iqamah, maghrib_Iqamah, isha_Iqamah
+            fajr_Iqamah, dhuhr_Iqamah, asr_Iqamah, maghrib_Iqamah, isha_Iqamah,jumma_time
         } = req.body;
-
-        if (!date) {
-            return res.status(400).json({ error: "date is required" });
-        }
-
-        // Upsert one day's times
         const { error } = await supabase
-            .from("prayer_times")
-            .upsert({
-                date,
+            .from("prayer_time")
+            .update({
                 fajr, dhuhr, asr, maghrib, isha,
                 fajr_Iqamah: fajr_Iqamah,
                 dhuhr_Iqamah: dhuhr_Iqamah,
                 asr_Iqamah: asr_Iqamah,
+                jumma_Iqamah :jumma_time,  
                 maghrib_Iqamah: maghrib_Iqamah,
                 isha_Iqamah: isha_Iqamah,
-                jumma,
-            }, { onConflict: ["date"] });
+                jumma
+            }).eq("id", 2);
 
         if (error) throw error;
 
         return res.json({
             message: "Imported prayer times successfully",
-            date,
         });
     } catch (err) {
         console.error(err);
@@ -62,7 +55,7 @@ app.post("/data", async (req, res) => {
 
 app.get("/data", async (req, res) => {
     try {
-      const { data: raw, error } = await supabase.from("prayer_times").select("*").maybeSingle();
+      const { data: raw, error } = await supabase.from("prayer_time").select("*").eq("id", 2);
       if (error) throw error;
       if (!raw) {
         return res.status(404).json({ error: "No prayer times for today" });
